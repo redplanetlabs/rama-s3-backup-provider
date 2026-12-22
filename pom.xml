@@ -25,6 +25,9 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.source>8</maven.compiler.source>
     <maven.compiler.target>8</maven.compiler.target>
+    <!-- Memory limit (bytes) for the s3mock container. The Java buildpack
+         image needs more than 128MB, which podman enforces strictly. -->
+    <it.s3mock.memory>536870912</it.s3mock.memory>
   </properties>
 
   <dependencyManagement>
@@ -145,7 +148,7 @@
                 <env>
                   <COM_ADOBE_TESTING_S3MOCK_REGION>eu-west-1</COM_ADOBE_TESTING_S3MOCK_REGION>
                 </env>
-                <memory>128000000</memory>
+                <memory>${it.s3mock.memory}</memory>
               </run>
             </image>
           </images>
