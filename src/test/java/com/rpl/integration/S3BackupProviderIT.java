@@ -143,6 +143,38 @@ public class S3BackupProviderIT {
             assertEquals(Arrays.asList("k5"), page.keys);
             assertEquals(null, page.nextPageMarker);
       }
+      testing("  paginated recursive list keys with page size");
+      {
+            BackupProvider.KeysPage page = provider.listKeysRecursive("x/", null, 2).get();
+            assertEquals(Arrays.asList("x/k1", "x/k2"), page.keys);
+            assert page.nextPageMarker != null;
+            page = provider.listKeysRecursive("x/", page.nextPageMarker, 2).get();
+            assertEquals(Arrays.asList("x/k3", "x/k4"), page.keys);
+            assert page.nextPageMarker != null;
+            page = provider.listKeysRecursive("x/", page.nextPageMarker, 2).get();
+            assertEquals(Arrays.asList("x/k5"), page.keys);
+            assertEquals(null, page.nextPageMarker);
+
+            // a page size larger than the number of keys returns everything
+            page = provider.listKeysRecursive("x/", null, 100).get();
+            assertEquals(Arrays.asList("x/k1", "x/k2", "x/k3", "x/k4", "x/k5"), page.keys);
+            assertEquals(null, page.nextPageMarker);
+
+            // a page size that exactly matches the number of keys
+            page = provider.listKeysRecursive("x/", null, 5).get();
+            assertEquals(Arrays.asList("x/k1", "x/k2", "x/k3", "x/k4", "x/k5"), page.keys);
+
+            // a non-positive page size falls back to the default
+            page = provider.listKeysRecursive("x/", null, 0).get();
+            assertEquals(Arrays.asList("x/k1", "x/k2", "x/k3", "x/k4", "x/k5"), page.keys);
+            page = provider.listKeysRecursive("x/", null, -1).get();
+            assertEquals(Arrays.asList("x/k1", "x/k2", "x/k3", "x/k4", "x/k5"), page.keys);
+
+            // no matching keys
+            page = provider.listKeysRecursive("nothing-here/", null, 2).get();
+            assertEquals(Collections.emptyList(), page.keys);
+            assertEquals(null, page.nextPageMarker);
+      }
       testing("  large number of keys");
       {
             byte[] content = "abc".getBytes();
@@ -168,6 +200,21 @@ public class S3BackupProviderIT {
             for(int i=1000; i<1100; i++) expected.add("z/" + zeroPad(i, 4));
             assertEquals(expected, page.keys);
             assertEquals(null, page.nextPageMarker);
+
+            // walk all 1100 keys with an explicit page size of 400
+            List<String> all = new ArrayList<>();
+            List<Integer> sizes = new ArrayList<>();
+            String marker = null;
+            do {
+              page = provider.listKeysRecursive("z/", marker, 400).get();
+              all.addAll(page.keys);
+              sizes.add(page.keys.size());
+              marker = page.nextPageMarker;
+            } while (marker != null);
+            expected = new ArrayList();
+            for(int i=0; i<1100; i++) expected.add("z/" + zeroPad(i, 4));
+            assertEquals(expected, all);
+            assertEquals(Arrays.asList(400, 400, 300), sizes);
       }
       System.err.println("done");
     } finally {

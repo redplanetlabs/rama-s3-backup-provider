@@ -214,25 +214,33 @@ public class S3BackupProvider implements BackupProvider {
 
   @Override
   public CompletableFuture<KeysPage> listKeysRecursive(final String prefix, final String paginationKey) {
+    return listKeysRecursive(prefix,  paginationKey, 0);
+  }
+
+  @Override
+  public CompletableFuture<KeysPage> listKeysRecursive(final String prefix, final String paginationKey, final int pageSize) {
     try {
       ListObjectsV2Request.Builder builder =
-          ListObjectsV2Request.builder()
-              .bucket(bucketName)
-              .prefix(prefix)
-              .continuationToken(paginationKey);
+	ListObjectsV2Request.builder()
+	.bucket(bucketName)
+	.prefix(prefix)
+	.continuationToken(paginationKey);
+
+      if(pageSize > 0) builder = builder.maxKeys(pageSize);
+
       ListObjectsV2Request request = builder.build();
 
       return client
-              .listObjectsV2(request)
-              .thenApply(
-                  (res) -> {
-                    List<String> keys =
-                        res.contents()
-                           .stream()
-                           .map(S3Object::key)
-                           .collect(Collectors.toList());
-                    return new KeysPage(keys, res.isTruncated() ? res.nextContinuationToken() : null);
-                  });
+	.listObjectsV2(request)
+	.thenApply(
+		   (res) -> {
+		     List<String> keys =
+		       res.contents()
+		       .stream()
+		       .map(S3Object::key)
+		       .collect(Collectors.toList());
+		     return new KeysPage(keys, res.isTruncated() ? res.nextContinuationToken() : null);
+		   });
     } catch (final S3Exception e) {
       return failedFuture(e);
     }
