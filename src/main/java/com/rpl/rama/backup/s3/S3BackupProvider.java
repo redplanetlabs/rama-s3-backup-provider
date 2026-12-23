@@ -212,7 +212,7 @@ public class S3BackupProvider implements BackupProvider {
     return p.getFileName().toString();
   }
 
-  @Override
+  // this exists for backward compatibility, and relies on lazy linking
   public CompletableFuture<KeysPage> listKeysRecursive(final String prefix, final String paginationKey) {
     return listKeysRecursive(prefix,  paginationKey, 0);
   }
