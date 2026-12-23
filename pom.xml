@@ -136,7 +136,7 @@
           <images>
             <image>
               <alias>s3mock</alias>
-              <name>adobe/s3mock</name>
+              <name>adobe/s3mock:5.2.3</name>
               <run>
                 <log>
                   <enabled>true</enabled>
