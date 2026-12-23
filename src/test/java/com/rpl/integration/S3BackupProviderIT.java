@@ -15,6 +15,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.junit.Test;
 import software.amazon.awssdk.regions.Region;
 
 public class S3BackupProviderIT {
@@ -33,6 +34,7 @@ public class S3BackupProviderIT {
     return String.format("%0" + length + "d", num);
   }
 
+  @Test
   public void testS3Provider() throws Exception {
     final String k = "a/b/c";
     final java.nio.file.Path dir = Files.createTempDirectory("testS3Provider");
@@ -227,6 +229,7 @@ public class S3BackupProviderIT {
     }
   }
 
+  @Test
   public void testS3ProviderTester() throws Exception {
     final java.nio.file.Path dir = Files.createTempDirectory("testS3Provider");
 
