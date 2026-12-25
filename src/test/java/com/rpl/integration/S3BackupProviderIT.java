@@ -41,7 +41,7 @@ public class S3BackupProviderIT {
 
     try {
       testing("An S3 provider");
-      BackupProvider provider;
+      S3BackupProvider provider;
 
       if (System.getenv("AWS_ACCESS_KEY_ID") != null) {
         provider = new S3BackupProvider("rama-s3-provider-testbucket");
