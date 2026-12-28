@@ -30,6 +30,18 @@ On mac you may need to set DOCKER_HOST, e.g.
 
 `export DOCKER_HOST=unix:///${HOME}/.docker/run/docker.sock`
 
+Podman works too, since the docker-maven-plugin only needs a
+Docker-compatible API socket. Start the machine and point `DOCKER_HOST`
+at it:
+
+```
+podman machine start
+export DOCKER_HOST=unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')
+```
+
+The s3mock container's memory limit defaults to 512MB and can be changed
+with `-Dit.s3mock.memory=<bytes>`.
+
 To run integration tests
 
 `mvn verify`
